@@ -32,18 +32,9 @@ namespace HushBox
 
             Font = new Font("Segoe UI Variable", 10f, FontStyle.Regular, GraphicsUnit.Point);
 
-            _lblCountdown = new Label
-            {
-                Text = "Ready",
-                AutoSize = false,
-                TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font(Font.FontFamily, 18f, FontStyle.Bold),
-                Dock = DockStyle.Top,
-                Height = 72
-            };
-
-            Controls.Add(_lblCountdown);
-
+            // Docking is processed in reverse z-order (last added docks first),
+            // so the Fill-docked panel must be added before the Top-docked label
+            // to prevent the label from overlapping the button grid.
             var panel = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -71,6 +62,18 @@ namespace HushBox
             panel.Controls.Add(_btnMuteToggle, 2, 1);
 
             Controls.Add(panel);
+
+            _lblCountdown = new Label
+            {
+                Text = "Ready",
+                AutoSize = false,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = new Font(Font.FontFamily, 18f, FontStyle.Bold),
+                Dock = DockStyle.Top,
+                Height = 72
+            };
+
+            Controls.Add(_lblCountdown);
 
             _timer = new Timer { Interval = 500 };
             _timer.Tick += Timer_Tick;
@@ -106,8 +109,11 @@ namespace HushBox
                 Text = text,
                 Dock = DockStyle.Fill,
                 Margin = new Padding(12),
-                Font = new Font(Font.FontFamily, 14f, FontStyle.Bold)
+                Font = new Font(Font.FontFamily, 14f, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter,
+                FlatStyle = FlatStyle.Flat
             };
+            b.FlatAppearance.BorderColor = SystemColors.ControlDark;
             b.Click += onClick;
             return b;
         }
