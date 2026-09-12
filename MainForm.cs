@@ -24,6 +24,8 @@ namespace HushBox
         private readonly NotifyIcon _trayIcon;
 
         public MainForm() {
+            InitializeComponent();
+
             Text = "HushBox";
             ClientSize = new Size(420, 300);
             FormBorderStyle = FormBorderStyle.FixedDialog;
