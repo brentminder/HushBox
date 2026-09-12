@@ -5,5 +5,9 @@
 	<UseWindowsForms>true</UseWindowsForms>
 	<Nullable>enable</Nullable>
 	<ImplicitUsings>enable</ImplicitUsings>
+	<ApplicationIcon>Assets\hushbox.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+	<EmbeddedResource Include="Assets\hushbox.ico" LogicalName="HushBox.AppIcon.ico" />
+  </ItemGroup>
 </Project>

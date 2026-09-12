@@ -23,8 +23,7 @@ namespace HushBox
         private bool _previousMute = false;
         private readonly NotifyIcon _trayIcon;
 
-        public MainForm()
-        {
+        public MainForm() {
             Text = "HushBox";
             ClientSize = new Size(420, 300);
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -36,8 +35,7 @@ namespace HushBox
             // Docking is processed in reverse z-order (last added docks first),
             // so the Fill-docked panel must be added before the Top-docked label
             // to prevent the label from overlapping the button grid.
-            var panel = new TableLayoutPanel
-            {
+            var panel = new TableLayoutPanel {
                 Dock = DockStyle.Fill,
                 ColumnCount = 3,
                 RowCount = 2
@@ -64,8 +62,7 @@ namespace HushBox
 
             Controls.Add(panel);
 
-            _lblCountdown = new Label
-            {
+            _lblCountdown = new Label {
                 Text = "Ready",
                 AutoSize = false,
                 TextAlign = ContentAlignment.MiddleCenter,
@@ -126,10 +123,8 @@ namespace HushBox
             Shown += MainForm_Shown;
         }
 
-        private Button MakeButton(string text, EventHandler onClick)
-        {
-            var b = new Button
-            {
+        private Button MakeButton(string text, EventHandler onClick) {
+            var b = new Button {
                 Text = text,
                 Dock = DockStyle.Fill,
                 Margin = new Padding(12),
@@ -142,36 +137,30 @@ namespace HushBox
             return b;
         }
 
-        private void MainForm_Shown(object? sender, EventArgs e)
-        {
+        private void MainForm_Shown(object? sender, EventArgs e) {
             HotkeyManager.RegisterHotkeys(this);
         }
 
-        private void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
-        {
+        private void MainForm_FormClosing(object? sender, FormClosingEventArgs e) {
             // minimize to tray instead of closing
-            if (e.CloseReason == CloseReason.UserClosing)
-            {
+            if (e.CloseReason == CloseReason.UserClosing) {
                 e.Cancel = true;
                 Hide();
                 _trayIcon.ShowBalloonTip(1000, "HushBox", "HushBox is running in the tray. F9 toggles mute. F10 cancels timer.", ToolTipIcon.Info);
             }
-            else
-            {
+            else {
                 HotkeyManager.UnregisterHotkeys(this);
                 _trayIcon.Dispose();
             }
         }
 
-        private void ShowWindow()
-        {
+        private void ShowWindow() {
             Show();
             WindowState = FormWindowState.Normal;
             Activate();
         }
 
-        private void ExitApplication()
-        {
+        private void ExitApplication() {
             HotkeyManager.UnregisterHotkeys(this);
             _trayIcon.Visible = false;
             _trayIcon.Dispose();
@@ -185,27 +174,21 @@ namespace HushBox
         private void BtnPlus30_Click(object? sender, EventArgs e) => ExtendSession(TimeSpan.FromSeconds(30));
         private void BtnMuteToggle_Click(object? sender, EventArgs e) => ToggleImmediateMute();
 
-        private void ThemeMenuItem_Click(object? sender, EventArgs e)
-        {
-            if (sender is ToolStripMenuItem item && item.Tag is ThemeManager.ThemeMode mode)
-            {
+        private void ThemeMenuItem_Click(object? sender, EventArgs e) {
+            if (sender is ToolStripMenuItem item && item.Tag is ThemeManager.ThemeMode mode) {
                 ThemeManager.SetTheme(mode);
                 ThemeManager.ApplyTheme(this);
                 UpdateThemeMenuChecks();
             }
         }
 
-        private void UpdateThemeMenuChecks()
-        {
-            if (_trayMenu == null) return;
-            foreach (ToolStripItem it in _trayMenu.Items)
-            {
-                if (it is ToolStripMenuItem menu && menu.Text == "Theme")
-                {
-                    foreach (ToolStripItem sub in menu.DropDownItems)
-                    {
-                        if (sub is ToolStripMenuItem mi && mi.Tag is ThemeManager.ThemeMode m)
-                        {
+        private void UpdateThemeMenuChecks() {
+            if (_trayMenu == null)
+                return;
+            foreach (ToolStripItem it in _trayMenu.Items) {
+                if (it is ToolStripMenuItem menu && menu.Text == "Theme") {
+                    foreach (ToolStripItem sub in menu.DropDownItems) {
+                        if (sub is ToolStripMenuItem mi && mi.Tag is ThemeManager.ThemeMode m) {
                             mi.Checked = m == ThemeManager.CurrentTheme;
                         }
                     }
@@ -214,17 +197,14 @@ namespace HushBox
             }
         }
 
-        private void ToggleImmediateMute()
-        {
+        private void ToggleImmediateMute() {
             var isMuted = AudioService.GetMute();
-            if (isMuted)
-            {
+            if (isMuted) {
                 AudioService.SetMute(false);
                 _lblCountdown.Text = "Unmuted";
                 CancelSession();
             }
-            else
-            {
+            else {
                 // store snapshot and mute
                 _previousMute = isMuted;
                 _previousVolume = AudioService.GetMasterVolume();
@@ -233,8 +213,7 @@ namespace HushBox
             }
         }
 
-        private void StartSession(TimeSpan duration)
-        {
+        private void StartSession(TimeSpan duration) {
             // snapshot
             _previousMute = AudioService.GetMute();
             _previousVolume = AudioService.GetMasterVolume();
@@ -245,22 +224,19 @@ namespace HushBox
             UpdateLabel();
         }
 
-        private void ExtendSession(TimeSpan add)
-        {
-            if (_sessionActive && _expiresAt.HasValue)
-            {
+        private void ExtendSession(TimeSpan add) {
+            if (_sessionActive && _expiresAt.HasValue) {
                 _expiresAt = _expiresAt.Value.Add(add);
             }
-            else
-            {
+            else {
                 StartSession(add);
             }
             UpdateLabel();
         }
 
-        private void CancelSession()
-        {
-            if (!_sessionActive) return;
+        private void CancelSession() {
+            if (!_sessionActive)
+                return;
             _sessionActive = false;
             _timer.Stop();
             // restore
@@ -270,25 +246,20 @@ namespace HushBox
             _expiresAt = null;
         }
 
-        private void UpdateLabel()
-        {
-            if (_sessionActive && _expiresAt.HasValue)
-            {
+        private void UpdateLabel() {
+            if (_sessionActive && _expiresAt.HasValue) {
                 var left = _expiresAt.Value - DateTime.Now;
                 _lblCountdown.Text = $"Muted — {Math.Ceiling(left.TotalSeconds)}s";
             }
         }
 
-        private void Timer_Tick(object? sender, EventArgs e)
-        {
-            if (!_sessionActive || !_expiresAt.HasValue)
-            {
+        private void Timer_Tick(object? sender, EventArgs e) {
+            if (!_sessionActive || !_expiresAt.HasValue) {
                 return;
             }
 
             var left = _expiresAt.Value - DateTime.Now;
-            if (left <= TimeSpan.Zero)
-            {
+            if (left <= TimeSpan.Zero) {
                 // restore
                 _sessionActive = false;
                 _timer.Stop();
@@ -302,20 +273,28 @@ namespace HushBox
             _lblCountdown.Text = $"Muted — {Math.Ceiling(left.TotalSeconds)}s";
         }
 
-        protected override void WndProc(ref Message m)
-        {
+        private void InitializeComponent() {
+            SuspendLayout();
+            // 
+            // MainForm
+            // 
+            ClientSize = new Size(284, 261);
+            KeyPreview = true;
+            Name = "MainForm";
+            ResumeLayout(false);
+
+        }
+
+        protected override void WndProc(ref Message m) {
             base.WndProc(ref m);
-            if (HotkeyManager.IsHotkeyMessage(m, out var id))
-            {
+            if (HotkeyManager.IsHotkeyMessage(m, out var id)) {
                 if (id == 1) // F9
                 {
                     // Toggle: if muted currently due to session, unmute and cancel
-                    if (_sessionActive)
-                    {
+                    if (_sessionActive) {
                         CancelSession();
                     }
-                    else
-                    {
+                    else {
                         ToggleImmediateMute();
                     }
                 }
@@ -324,6 +303,15 @@ namespace HushBox
                     CancelSession();
                 }
             }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData) {
+            if (keyData == Keys.Escape) {
+                ExitApplication();
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
         }
     }
 }
