@@ -232,6 +232,7 @@ namespace HushBox
                 AudioService.SetMute(_previousMute);
                 _lblCountdown.Text = "Restored";
                 _expiresAt = null;
+                WindowState = FormWindowState.Minimized;
                 return;
             }
 
