@@ -8,11 +8,13 @@ namespace HushBox
 {
     public class MainForm : Form
     {
-        private readonly ContextMenuStrip _trayMenu;
+        private readonly ToolStripMenuItem _themeMenu;
         private readonly Button _btn30;
         private readonly Button _btn60;
         private readonly Button _btn90;
         private readonly Button _btn120;
+        private readonly Button _btnPlus1;
+        private readonly Button _btnPlus5;
         private readonly Button _btnPlus30;
         private readonly Button _btnMuteToggle;
         private readonly Label _lblCountdown;
@@ -21,13 +23,12 @@ namespace HushBox
         private bool _sessionActive;
         private float _previousVolume = 1f;
         private bool _previousMute = false;
-        private readonly NotifyIcon _trayIcon;
 
         public MainForm() {
             InitializeComponent();
 
             Text = "HushBox";
-            ClientSize = new Size(420, 300);
+            ClientSize = new Size(560, 300);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -39,12 +40,13 @@ namespace HushBox
             // to prevent the label from overlapping the button grid.
             var panel = new TableLayoutPanel {
                 Dock = DockStyle.Fill,
-                ColumnCount = 3,
+                ColumnCount = 4,
                 RowCount = 2
             };
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25f));
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25f));
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25f));
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25f));
             panel.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
             panel.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
 
@@ -52,15 +54,19 @@ namespace HushBox
             _btn60 = MakeButton("60s", Btn60_Click);
             _btn90 = MakeButton("90s", Btn90_Click);
             _btn120 = MakeButton("120s", Btn120_Click);
+            _btnPlus1 = MakeButton("+1s", BtnPlus1_Click);
+            _btnPlus5 = MakeButton("+5s", BtnPlus5_Click);
             _btnPlus30 = MakeButton("+30s", BtnPlus30_Click);
             _btnMuteToggle = MakeButton("Mute Toggle", BtnMuteToggle_Click);
 
             panel.Controls.Add(_btn30, 0, 0);
             panel.Controls.Add(_btn60, 1, 0);
             panel.Controls.Add(_btn90, 2, 0);
-            panel.Controls.Add(_btn120, 0, 1);
-            panel.Controls.Add(_btnPlus30, 1, 1);
-            panel.Controls.Add(_btnMuteToggle, 2, 1);
+            panel.Controls.Add(_btn120, 3, 0);
+            panel.Controls.Add(_btnPlus1, 0, 1);
+            panel.Controls.Add(_btnPlus5, 1, 1);
+            panel.Controls.Add(_btnPlus30, 2, 1);
+            panel.Controls.Add(_btnMuteToggle, 3, 1);
 
             Controls.Add(panel);
 
@@ -78,22 +84,8 @@ namespace HushBox
             _timer = new Timer { Interval = 500 };
             _timer.Tick += Timer_Tick;
 
-            // Tray icon
-            _trayIcon = new NotifyIcon();
-            _trayIcon.Icon = SystemIcons.Application;
-            _trayIcon.Text = "HushBox";
-            _trayMenu = new ContextMenuStrip();
-            _trayMenu.Items.Add("Mute 30s", null, (s, e) => StartSession(TimeSpan.FromSeconds(30)));
-            _trayMenu.Items.Add("Mute 60s", null, (s, e) => StartSession(TimeSpan.FromSeconds(60)));
-            _trayMenu.Items.Add("Mute 90s", null, (s, e) => StartSession(TimeSpan.FromSeconds(90)));
-            _trayMenu.Items.Add("Mute 120s", null, (s, e) => StartSession(TimeSpan.FromSeconds(120)));
-            _trayMenu.Items.Add(new ToolStripSeparator());
-            _trayMenu.Items.Add("+30s", null, (s, e) => ExtendSession(TimeSpan.FromSeconds(30)));
-            _trayMenu.Items.Add("Cancel", null, (s, e) => CancelSession());
-            _trayMenu.Items.Add(new ToolStripSeparator());
-
-            // Theme submenu
-            var themeMenu = new ToolStripMenuItem("Theme");
+            var menuStrip = new MenuStrip();
+            _themeMenu = new ToolStripMenuItem("Theme");
             var darkItem = new ToolStripMenuItem("Dark") { Tag = ThemeManager.ThemeMode.Dark };
             var lightItem = new ToolStripMenuItem("Light") { Tag = ThemeManager.ThemeMode.Light };
             var blueItem = new ToolStripMenuItem("Blue") { Tag = ThemeManager.ThemeMode.Blue };
@@ -102,19 +94,13 @@ namespace HushBox
             lightItem.Click += ThemeMenuItem_Click;
             blueItem.Click += ThemeMenuItem_Click;
             solarizedItem.Click += ThemeMenuItem_Click;
-            themeMenu.DropDownItems.Add(darkItem);
-            themeMenu.DropDownItems.Add(lightItem);
-            themeMenu.DropDownItems.Add(blueItem);
-            themeMenu.DropDownItems.Add(solarizedItem);
-            _trayMenu.Items.Add(themeMenu);
-
-            _trayMenu.Items.Add(new ToolStripSeparator());
-            _trayMenu.Items.Add("Open HushBox", null, (s, e) => ShowWindow());
-            _trayMenu.Items.Add("Quit", null, (s, e) => ExitApplication());
-
-            _trayIcon.ContextMenuStrip = _trayMenu;
-            _trayIcon.Visible = true;
-            _trayIcon.DoubleClick += (s, e) => ShowWindow();
+            _themeMenu.DropDownItems.Add(darkItem);
+            _themeMenu.DropDownItems.Add(lightItem);
+            _themeMenu.DropDownItems.Add(blueItem);
+            _themeMenu.DropDownItems.Add(solarizedItem);
+            menuStrip.Items.Add(_themeMenu);
+            MainMenuStrip = menuStrip;
+            Controls.Add(menuStrip);
 
             // Load and apply theme (defaults to Dark)
             ThemeManager.Load();
@@ -144,35 +130,19 @@ namespace HushBox
         }
 
         private void MainForm_FormClosing(object? sender, FormClosingEventArgs e) {
-            // minimize to tray instead of closing
-            if (e.CloseReason == CloseReason.UserClosing) {
-                e.Cancel = true;
-                Hide();
-                _trayIcon.ShowBalloonTip(1000, "HushBox", "HushBox is running in the tray. F9 toggles mute. F10 cancels timer.", ToolTipIcon.Info);
-            }
-            else {
-                HotkeyManager.UnregisterHotkeys(this);
-                _trayIcon.Dispose();
-            }
-        }
-
-        private void ShowWindow() {
-            Show();
-            WindowState = FormWindowState.Normal;
-            Activate();
+            HotkeyManager.UnregisterHotkeys(this);
         }
 
         private void ExitApplication() {
-            HotkeyManager.UnregisterHotkeys(this);
-            _trayIcon.Visible = false;
-            _trayIcon.Dispose();
-            Application.Exit();
+            Close();
         }
 
         private void Btn30_Click(object? sender, EventArgs e) => StartSession(TimeSpan.FromSeconds(30));
         private void Btn60_Click(object? sender, EventArgs e) => StartSession(TimeSpan.FromSeconds(60));
         private void Btn90_Click(object? sender, EventArgs e) => StartSession(TimeSpan.FromSeconds(90));
         private void Btn120_Click(object? sender, EventArgs e) => StartSession(TimeSpan.FromSeconds(120));
+        private void BtnPlus1_Click(object? sender, EventArgs e) => ExtendSession(TimeSpan.FromSeconds(1));
+        private void BtnPlus5_Click(object? sender, EventArgs e) => ExtendSession(TimeSpan.FromSeconds(5));
         private void BtnPlus30_Click(object? sender, EventArgs e) => ExtendSession(TimeSpan.FromSeconds(30));
         private void BtnMuteToggle_Click(object? sender, EventArgs e) => ToggleImmediateMute();
 
@@ -185,16 +155,9 @@ namespace HushBox
         }
 
         private void UpdateThemeMenuChecks() {
-            if (_trayMenu == null)
-                return;
-            foreach (ToolStripItem it in _trayMenu.Items) {
-                if (it is ToolStripMenuItem menu && menu.Text == "Theme") {
-                    foreach (ToolStripItem sub in menu.DropDownItems) {
-                        if (sub is ToolStripMenuItem mi && mi.Tag is ThemeManager.ThemeMode m) {
-                            mi.Checked = m == ThemeManager.CurrentTheme;
-                        }
-                    }
-                    break;
+            foreach (ToolStripItem sub in _themeMenu.DropDownItems) {
+                if (sub is ToolStripMenuItem item && item.Tag is ThemeManager.ThemeMode mode) {
+                    item.Checked = mode == ThemeManager.CurrentTheme;
                 }
             }
         }

@@ -1,12 +1,13 @@
 # HushBox
 
-HushBox is a small Windows utility to quickly mute your system audio for a short duration (30s, 60s, 90s, 120s) or extend an existing mute by +30s. Built with WinForms and .NET 10.
+HushBox is a small Windows utility to quickly mute your system audio for a short duration (30s, 60s, 90s, 120s) or extend an existing mute by +1s, +5s, or +30s. Built with WinForms and .NET 10.
 
 Features:
 - Big buttons for quick mute durations
-- +30s button to extend an active mute
-- System tray icon with quick actions
+- +1s, +5s, and +30s buttons to extend an active mute
+- Theme selection from the window menu
 - Global hotkeys: F9 toggles mute; F10 cancels active timer
+- Minimizes to the taskbar; closing exits the app
 - Restores previous volume level and mute state when the timer ends
 
 Build
