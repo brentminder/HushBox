@@ -50,13 +50,13 @@ namespace HushBox
             panel.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
             panel.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
 
-            _btn30 = MakeButton("30s", Btn30_Click);
-            _btn60 = MakeButton("60s", Btn60_Click);
-            _btn90 = MakeButton("90s", Btn90_Click);
-            _btn120 = MakeButton("120s", Btn120_Click);
-            _btnPlus1 = MakeButton("+1s", BtnPlus1_Click);
-            _btnPlus5 = MakeButton("+5s", BtnPlus5_Click);
-            _btnPlus30 = MakeButton("+30s", BtnPlus30_Click);
+            _btn30 = MakeButton("0:30", Btn30_Click);
+            _btn60 = MakeButton("1:00", Btn60_Click);
+            _btn90 = MakeButton("1:30", Btn90_Click);
+            _btn120 = MakeButton("2:00", Btn120_Click);
+            _btnPlus1 = MakeButton("+0:01", BtnPlus1_Click);
+            _btnPlus5 = MakeButton("+0:05", BtnPlus5_Click);
+            _btnPlus30 = MakeButton("+0:30", BtnPlus30_Click);
             _btnMuteToggle = MakeButton("Mute Toggle", BtnMuteToggle_Click);
 
             panel.Controls.Add(_btn30, 0, 0);
@@ -179,9 +179,12 @@ namespace HushBox
         }
 
         private void StartSession(TimeSpan duration) {
-            // snapshot
-            _previousMute = AudioService.GetMute();
-            _previousVolume = AudioService.GetMasterVolume();
+            // Only snapshot when no session is active; while one is running, audio is already
+            // muted by us, so re-snapshotting would overwrite the original state to "muted".
+            if (!_sessionActive) {
+                _previousMute = AudioService.GetMute();
+                _previousVolume = AudioService.GetMasterVolume();
+            }
             AudioService.SetMute(true);
             _expiresAt = DateTime.Now.Add(duration);
             _sessionActive = true;
