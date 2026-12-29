@@ -214,10 +214,15 @@ namespace HushBox
             _expiresAt = null;
         }
 
+        private static string FormatCountdown(TimeSpan left) {
+            var totalSeconds = (int)Math.Ceiling(left.TotalSeconds);
+            return $"{totalSeconds / 60}:{totalSeconds % 60:00}";
+        }
+
         private void UpdateLabel() {
             if (_sessionActive && _expiresAt.HasValue) {
                 var left = _expiresAt.Value - DateTime.Now;
-                _lblCountdown.Text = $"Muted — {Math.Ceiling(left.TotalSeconds)}s";
+                _lblCountdown.Text = $"Muted — {FormatCountdown(left)}";
             }
         }
 
@@ -239,7 +244,7 @@ namespace HushBox
                 return;
             }
 
-            _lblCountdown.Text = $"Muted — {Math.Ceiling(left.TotalSeconds)}s";
+            _lblCountdown.Text = $"Muted — {FormatCountdown(left)}";
         }
 
         private void InitializeComponent() {
